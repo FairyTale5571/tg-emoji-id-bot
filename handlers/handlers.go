@@ -102,8 +102,8 @@ func utf16Slice(s string, offset, length int) string {
 }
 
 type emojiItem struct {
-	Emoji        string
-	ID          string
+	Emoji         string
+	ID            string
 	IsCustomEmoji bool
 }
 
@@ -219,7 +219,7 @@ func buildEmojiListBody(header string, items []emojiItem, fileIDLabel string) st
 	for n, item := range items {
 		var line string
 		if item.IsCustomEmoji {
-			line = fmt.Sprintf("%d. <tg-emoji emoji-id=\"%s\">%s</tg-emoji>: ID <code>%s</code>\n",
+			line = fmt.Sprintf("%d. <tg-emoji emoji-id=\"%s\">%s</tg-emoji>: <code>%s</code>\n",
 				n+1, item.ID, item.Emoji, item.ID)
 		} else {
 			line = fmt.Sprintf("%d. %s: %s <code>%s</code>\n",
