@@ -1,0 +1,8 @@
+{
+  "welcome": "Hi! Send a custom emoji or sticker — I'll show its ID. For a set, send a link t.me/addemoji/SetName",
+  "emoji_list_header": "List of emojis from the message:",
+  "emoji_set_header": "List of emojis from set %s | %s:",
+  "emoji_set_error": "Could not get emoji set. Check the link.",
+  "file_id": "File ID",
+  "hint": "Send a custom emoji in a message or a sticker to get its ID."
+}
