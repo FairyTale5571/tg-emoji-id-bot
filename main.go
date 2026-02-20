@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"os/signal"
+	"strconv"
 
 	"github.com/fairytale5571/tg-emoji-id-bot/bot"
 	"github.com/fairytale5571/tg-emoji-id-bot/i18n"
@@ -33,10 +34,17 @@ func main() {
 
 	repo := repository.NewRepository(db)
 
+	var adminID int64
+	if s := os.Getenv("ADMIN_ID"); s != "" {
+		if id, err := strconv.ParseInt(s, 10, 64); err == nil {
+			adminID = id
+		}
+	}
+
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
-	_, err = bot.NewBot(ctx, token, log, translations, repo)
+	_, err = bot.NewBot(ctx, token, log, translations, repo, adminID)
 	if err != nil {
 		log.Fatal().Err(err).Msg("bot init failed")
 	}

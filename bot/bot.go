@@ -13,7 +13,7 @@ import (
 	"github.com/rs/zerolog"
 )
 
-func NewBot(ctx context.Context, token string, log zerolog.Logger, i *i18n.I18n, repo *repository.Repository) (*bot.Bot, error) {
+func NewBot(ctx context.Context, token string, log zerolog.Logger, i *i18n.I18n, repo *repository.Repository, adminID int64) (*bot.Bot, error) {
 	opts := []bot.Option{
 		bot.WithWorkers(runtime.NumCPU()),
 		bot.WithWebhookSecretToken(os.Getenv("SECRET_TOKEN")),
@@ -27,6 +27,7 @@ func NewBot(ctx context.Context, token string, log zerolog.Logger, i *i18n.I18n,
 	}
 
 	b.RegisterHandler(bot.HandlerTypeMessageText, "/start", bot.MatchTypeExact, handlers.HandleStart(log, i))
+	b.RegisterHandler(bot.HandlerTypeMessageText, "/stats", bot.MatchTypeExact, handlers.HandleStats(log, repo, i, adminID))
 	b.RegisterHandlerMatchFunc(handlers.MatchCustomEmoji, handlers.HandleMessage(log, i))
 	b.RegisterHandlerMatchFunc(handlers.MatchDefault, handlers.HandleDefault(log, i))
 

@@ -140,6 +140,45 @@ func HandleStart(log zerolog.Logger, i *i18n.I18n) bot.HandlerFunc {
 	}
 }
 
+// HandleStats returns handler for /stats command (admin only).
+func HandleStats(log zerolog.Logger, repo *repository.Repository, i *i18n.I18n, adminID int64) bot.HandlerFunc {
+	return func(ctx context.Context, b *bot.Bot, update *models.Update) {
+		msg := getMessage(update)
+		if msg == nil || msg.From == nil {
+			return
+		}
+		lang := i18n.GetLangFromCode(getLanguageCode(msg))
+		if adminID == 0 {
+			log.Warn().Msg("ADMIN_ID not configured, /stats ignored")
+			return
+		}
+		if msg.From.ID != adminID {
+			if _, err := b.SendMessage(ctx, &bot.SendMessageParams{
+				ChatID: msg.Chat.ID,
+				Text:   sender.WithFooter(i.T(lang, "stats_denied")),
+			}); err != nil {
+				log.Error().Err(err).Int64("chat_id", msg.Chat.ID).Msg("send stats_denied")
+			}
+			return
+		}
+		s, err := repo.GetStats(ctx)
+		if err != nil {
+			log.Error().Err(err).Msg("GetStats failed")
+			return
+		}
+		body := fmt.Sprintf("%s\n\nTotal users: %d\nActive: %d | Blocked: %d\nNew (24h): %d | New (7d): %d\nActive (24h): %d | Active (7d): %d",
+			i.T(lang, "stats_header"),
+			s.TotalUsers, s.ActiveUsers, s.BlockedUsers,
+			s.New24h, s.New7d, s.Active24h, s.Active7d)
+		if _, err := b.SendMessage(ctx, &bot.SendMessageParams{
+			ChatID: msg.Chat.ID,
+			Text:   sender.WithFooter(body),
+		}); err != nil {
+			log.Error().Err(err).Int64("chat_id", msg.Chat.ID).Msg("send stats")
+		}
+	}
+}
+
 // HandleMessage returns handler for messages with custom emojis.
 func HandleMessage(log zerolog.Logger, i *i18n.I18n) bot.HandlerFunc {
 	return func(ctx context.Context, b *bot.Bot, update *models.Update) {
@@ -322,13 +361,13 @@ func HandleDefault(log zerolog.Logger, i *i18n.I18n) bot.HandlerFunc {
 	}
 }
 
-// MatchDefault returns true for messages that are not /start, /addemoji and have no custom emoji.
+// MatchDefault returns true for messages that are not /start, /stats and have no custom emoji.
 func MatchDefault(update *models.Update) bool {
 	msg := getMessage(update)
 	if msg == nil {
 		return false
 	}
-	if msg.Text == "/start" {
+	if msg.Text == "/start" || msg.Text == "/stats" {
 		return false
 	}
 	return !MatchCustomEmoji(update)

@@ -4,5 +4,7 @@
   "emoji_set_header": "List of emojis from set %s | %s:",
   "emoji_set_error": "Could not get emoji set. Check the link.",
   "file_id": "File ID",
-  "hint": "Send a custom emoji in a message or a sticker to get its ID."
+  "hint": "Send a custom emoji in a message or a sticker to get its ID.",
+  "stats_header": "Stats:",
+  "stats_denied": "Access denied."
 }
